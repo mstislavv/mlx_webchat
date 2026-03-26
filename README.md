@@ -1,15 +1,15 @@
 # MLX Web Chat
 
-### A wrapper for mlx_lm chat that directly prompts models to use internet in chat. 
+### A wrapper for `mlx_lm` chat that prompts models to use web tools in terminal chat.
 
-##Facilitating the minimalist approach to use of MLX framework
+## Facilitating the minimalist use of the MLX framework
 
-A terminal chat client that sits on top of `mlx_lm.server` with a sole purpose of automation of web search when using mlx_lm for inference in terminal. It is basically an `mlx_lm.chat`, but with two tools added:
+A terminal chat client that sits on top of `mlx_lm.server` to automate web search during local MLX inference in the terminal. It behaves like a lightweight `mlx_lm.chat`, but with two tools added:
 
 - `search_web`
 - `open_url`
 
-Highly customizable with startup options and commands inside the run. Designed for local MLX models that support tool calling, with the default being `mlx-community/GLM-4.7-Flash-8bit`.
+It is customizable through startup options and in-chat commands. The default model is `mlx-community/GLM-4.7-Flash-8bit`.
 
 ## Install
 
@@ -33,9 +33,9 @@ mlx-webchat
 
 This package depends only on `mlx-lm>=0.31.1` beyond the Python standard library.
 
-## Why does `mlx-webchat` exist
+## Why `mlx-webchat` exists
 
-This was a local modification that provided very satisfactory results with defaulting the terminal-only use of web search by models without any mediation app for that. Adapted to particular release, i do not know whether the patch would remain after the next update of mlx-lm package (as of 24.03.26 i still do not know!). This package is meant to survive `mlx_lm` upgrades cleanly. A PyPI package can safely install its own console script on top of `mlx-lm`, but it cannot reliably inject a new `mlx_lm webchat` subcommand unless `mlx_lm` itself adds a public plugin mechanism. Tool use belongs at the chat orchestration layer, not the low-level token generator:
+This project began as a local modification that made terminal-only MLX usage much more practical for web-grounded queries without relying on a separate GUI app. It is meant to survive `mlx_lm` upgrades cleanly. A PyPI package can safely install its own console script on top of `mlx-lm`, but it cannot reliably inject a new `mlx_lm webchat` subcommand unless `mlx_lm` itself adds a public plugin mechanism. Tool use belongs at the chat orchestration layer, not the low-level token generator:
 
 - `mlx_lm.generate` is just generation.
 - `mlx_lm.chat` is closer, but the stock REPL does not execute tool calls.
@@ -47,28 +47,28 @@ This was a local modification that provided very satisfactory results with defau
 
 Set any startup options you want with command-line arguments:
 
-- `--model` (default=`mlx-community/GLM-4.7-Flash-8bit`)
+- `--model` (default: `mlx-community/GLM-4.7-Flash-8bit`)
 - `--host`
 - `--port`
 - `--system-prompt` 
-- `--max-tokens` (default=4096)
-- `--temperature` (default=0.2)
+- `--max-tokens`
+- `--temperature`
 - `--top-p`
-- `--max-tool-rounds` (Maximum recursive tool-use rounds per user turn, default is 100.)
-- `--chat-template-kwargs` (e.g. \'{"enable_thinking": true}\', \'{"reasoning_effort": high}\')
+- `--max-tool-rounds`
+- `--chat-template-kwargs` (for example: `{"enable_thinking": true}`)
 - `--prompt` (for One-Shot Mode, see below)
-- `--no-web` (Disable tools and use the client as a plain terminal chat.)
-- `--always-web` (Fetch fresh web context automatically on every user turn before the model answers. Otherwise, the model would automatically decide whether it is needed. Test uses show that automatic decisions often blunder, so it is recommended to have it passed.)
-- `--always-web-results` (A number of search results to fetch when --always-web is enabled, default is 50.)
-- `--always-web-open-results` (A number of search results to open automatically when --always-web is enabled, default is 20.)
-- `--always-web-max-chars` (Number of visible characters to keep per each of --always-web-open-results entries, default is 4500)
+- `--no-web` (disable tools and use the client as a plain terminal chat)
+- `--always-web` (deprecated no-op, kept for backward compatibility)
+- `--always-web-results` (deprecated no-op, kept for backward compatibility)
+- `--always-web-open-results` (deprecated no-op, kept for backward compatibility)
+- `--always-web-max-chars` (deprecated no-op, kept for backward compatibility)
 - `--no-auto-server`
 - `--server-start-timeout`
 - `--server-log-file`
-- `--server-extra-args` (passes arguments to the mlx_lm server process, like `--trust-remote-code` or `--log-level DEBUG`)
+- `--server-extra-args` (passes arguments to the `mlx_lm server` process, such as `--trust-remote-code` or `--log-level DEBUG`)
 - `--quiet-tools`
 
-Note on server-extra vs. chat-template args. Unlike server-extra, `--chat-template-kwargs` passes arguments to the chat template function inside a single chat request, while `--server-extra-args` is parsed by mlx-webchat, shell-split as a raw CLI string and is appended to `mlx_lm server`. `--chat-template-kwargs` are parsed as JSON, inserted into the HTTP request, read from it, and merged into apply_chat_template in server.py. In plain words, one configures the server, the other – prompt formatting for particular chat request. Server args can include chat args related to MLX server's, and then Chat args would override the Server per request. 
+`--chat-template-kwargs` and `--server-extra-args` go to different layers. `--chat-template-kwargs` is parsed as JSON and passed into the chat template for the current request. `--server-extra-args` is shell-split and appended to the `mlx_lm server` process itself. In short: one affects prompt formatting for this client’s requests, the other affects server startup and defaults.
 
 ## Run in Interactive Chat Mode:
 
@@ -91,14 +91,14 @@ One-shot mode is best for single tasks, with results being closer to those which
 - `/reset`
 - `/web on`
 - `/web off`
-- `/alwaysweb on`
-- `/alwaysweb off`
 - `/max-tokens N`
 - `/multiline`
 - `/file PATH`
 - `/help`
 
-Tu use a different port or model:
+When web tools are enabled, the client now forces model-led tool use by default. There is no separate `/alwaysweb` mode anymore. Older `--always-web*` flags are still accepted so older launch commands do not break, but they are retained only for compatibility.
+
+To use a different port or model:
 
 ```zsh
 mlx-webchat \
@@ -109,5 +109,5 @@ mlx-webchat \
 
 - By default the client auto-starts `python -m mlx_lm server` if it is not already running.
 - Server logs are written to `~/.cache/mlx_webchat/server.log`.
-- `--always-web` fetches fresh search results and opened pages for every user turn before the model answers.
+- When web tools are enabled, the model is instructed to call `search_web` and `open_url` before answering.
 - DuckDuckGo HTML search is best-effort and may need small maintenance updates if their markup changes.
