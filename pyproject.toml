@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlx-webchat"
+version = "0.1.3"
+description = "Terminal web-enabled chat client for mlx_lm.server"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [
+  {name = "mstyslavity"},
+]
+dependencies = [
+  "mlx-lm>=0.31.1",
+]
+keywords = ["mlx", "mlx-lm", "llm", "web-search", "terminal", "chat", "llm tools", "large language models", "local inference", "apple"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Internet :: WWW/HTTP",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Utilities",
+]
+
+[project.scripts]
+mlx-webchat = "mlx_webchat:main"
+
+[tool.setuptools]
+py-modules = ["mlx_webchat"]
